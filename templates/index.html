@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>సైదావలి AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #071b13;
+    color: #f0fff4;
+    min-height: 100vh;
+    padding: 18px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 25px 12px;
+}
+
+.logo {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    color: #4ade80;
+    font-size: 30px;
+}
+
+.subtitle {
+    color: #b4d7c1;
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 7px 14px;
+    background: #123c29;
+    color: #86efac;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.card {
+    background: #102b20;
+    border: 1px solid #24543a;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 17px;
+}
+
+.card h2 {
+    color: #86efac;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    border: 1px solid #386b4c;
+    background: #071b13;
+    color: white;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #4ade80;
+}
+
+button {
+    border: none;
+    padding: 13px 15px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.primary {
+    background: #22c55e;
+    color: #052e16;
+    width: 100%;
+}
+
+.secondary {
+    background: #24543a;
+    color: white;
+}
+
+.camera {
+    background: #16a34a;
+    color: white;
+    width: 100%;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.actions button {
+    flex: 1;
+}
+
+.response {
+    background: #071b13;
+    border: 1px solid #24543a;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    display: none;
+}
+
+#preview {
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: none;
+    background: #071b13;
+}
+
+#photoInput {
+    display: none;
+}
+
+.loading {
+    display: none;
+    color: #86efac;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.small {
+    color: #a7c5b2;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 10px;
+}
+
+footer {
+    text-align: center;
+    color: #80a58e;
+    font-size: 12px;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">🌱</div>
+    <h1>సైదావలి AI</h1>
+    <p class="subtitle">రైతుల కోసం మీ తెలుగు AI సహాయకుడు</p>
+    <span class="status">● AI Assistant Online</span>
+</header>
+
+<section class="card">
+
+    <h2>💬 వ్యవసాయ ప్రశ్నలు అడగండి</h2>
+
+    <textarea id="question"
+    placeholder="మీ పంట గురించి ప్రశ్న అడగండి..."></textarea>
+
+    <div class="actions">
+        <button class="secondary" onclick="startVoice()">
+            🎤 Voice Input
+        </button>
+
+        <button class="secondary" onclick="clearQuestion()">
+            Clear
+        </button>
+    </div>
+
+    <button class="primary" id="askBtn" onclick="askAI()">
+        Ask సైదావలి AI
+    </button>
+
+    <div class="loading" id="chatLoading">
+        AI సమాధానం ఇస్తోంది...
+    </div>
+
+    <div class="response" id="chatResponse"></div>
+
+    <div class="actions">
+        <button class="secondary"
+        onclick="speakAnswer('chatResponse')">
+            🔊 వినండి
+        </button>
+
+        <button class="secondary" onclick="stopVoice()">
+            ⏹ Stop
+        </button>
+    </div>
+
+</section>
+
+<section class="card">
+
+    <h2>📷 పంట ఫోటో విశ్లేషణ</h2>
+
+    <p class="small">
+        మీ పంట ఆకులు లేదా మొక్క ఫోటో తీసి AI ద్వారా
+        ప్రాథమిక లక్షణాల విశ్లేషణ పొందండి.
+    </p>
+
+    <input
+        type="file"
+        id="photoInput"
+        accept="image/*"
+        capture="environment"
+        onchange="previewPhoto(event)"
+    >
+
+    <button class="camera"
+    onclick="document.getElementById('photoInput').click()">
+        📸 Open Camera / Choose Photo
+    </button>
+
+    <img id="preview" alt="Crop photo preview">
+
+    <p class="small" id="photoSize"></p>
+
+    <button class="primary"
+    id="analyzeBtn"
+    onclick="analyzePhoto()"
+    disabled>
+        🌿 Analyze Crop Photo
+    </button>
+
+    <div class="loading" id="photoLoading">
+        ఫోటోను AI పరిశీలిస్తోంది...
+    </div>
+
+    <div class="response" id="photoResponse"></div>
+
+    <div class="actions">
+        <button class="secondary"
+        onclick="speakAnswer('photoResponse')">
+            🔊 వినండి
+        </button>
+
+        <button class="secondary" onclick="stopVoice()">
+            ⏹ Stop
+        </button>
+    </div>
+
+    <p class="small">
+        గమనిక: ఫోటో ఆధారంగా వచ్చే ఫలితం ప్రాథమిక సూచన మాత్రమే.
+        ఖచ్చితమైన నిర్ధారణ కోసం వ్యవసాయ నిపుణుడిని సంప్రదించండి.
+    </p>
+
+</section>
+
+<footer>
+    <p>🌱 సైదావలి AI | Smart Farming Assistant</p>
+    <p>Made with ❤️ for Farmers</p>
+</footer>
+
+</div>
+
+<script>
+
+let selectedPhoto = null;
+let previewURL = null;
+
+function cleanText(text) {
+    return String(text || "")
+        .replace(/\*\*/g, "")
+        .replace(/#{1,6}\s?/g, "")
+        .replace(/[`*_]/g, "")
+        .replace(/^\s*[-•]\s?/gm, "")
+        .trim();
+}
+
+function showResponse(id, text) {
+    const box = document.getElementById(id);
+    box.textContent = cleanText(text);
+    box.style.display = "block";
+}
+
+function clearQuestion() {
+    document.getElementById("question").value = "";
+    document.getElementById("chatResponse").style.display = "none";
+}
+
+async function askAI() {
+
+    const question =
+        document.getElementById("question").value.trim();
+
+    const btn = document.getElementById("askBtn");
+    const loading = document.getElementById("chatLoading");
+
+    if (!question) {
+        alert("దయచేసి మీ ప్రశ్నను టైప్ చేయండి.");
+        return;
+    }
+
+    btn.disabled = true;
+    loading.style.display = "block";
+
+    try {
+
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                question: question
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.answer || "AI request failed");
+        }
+
+        showResponse(
+            "chatResponse",
+            data.answer
+        );
+
+    } catch (error) {
+
+        showResponse(
+            "chatResponse",
+            "సమస్య వచ్చింది: " + error.message
+        );
+
+    } finally {
+
+        btn.disabled = false;
+        loading.style.display = "none";
+
+    }
+}
+
+function startVoice() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice support లేదు. Chrome browser ఉపయోగించండి.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "te-IN";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = function(event) {
+
+        document.getElementById("question").value =
+            event.results[0][0].transcript;
+
+    };
+
+    recognition.onerror = function() {
+        alert("Microphone permission check చేయండి.");
+    };
+
+    recognition.start();
+}
+
+function speakAnswer(id) {
+
+    const box = document.getElementById(id);
+    const text = box.textContent.trim();
+
+    if (!text || box.style.display === "none") {
+        alert("ముందుగా AI సమాధానం పొందండి.");
+        return;
+    }
+
+    if (!("speechSynthesis" in window)) {
+        alert("Voice output support లేదు.");
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "te-IN";
+    utterance.rate = 0.9;
+
+    speechSynthesis.speak(utterance);
+}
+
+function stopVoice() {
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+}
+
+async function previewPhoto(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const preview = document.getElementById("preview");
+    const btn = document.getElementById("analyzeBtn");
+    const sizeText = document.getElementById("photoSize");
+
+    btn.disabled = true;
+    selectedPhoto = null;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Image file మాత్రమే select చేయండి.");
+        return;
+    }
+
+    try {
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        const imageURL = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.src = imageURL;
+
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = reject;
+        });
+
+        const maxDimension = 1600;
+
+        const scale = Math.min(
+            1,
+            maxDimension / Math.max(image.width, image.height)
+        );
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+
+        const context = canvas.getContext("2d");
+
+        context.drawImage(
+            image,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        URL.revokeObjectURL(imageURL);
+
+        let quality = 0.8;
+        let compressedBlob = null;
+
+        for (let i = 0; i < 6; i++) {
+
+            compressedBlob = await new Promise(resolve => {
+                canvas.toBlob(
+                    resolve,
+                    "image/jpeg",
+                    quality
+                );
+            });
+
+            if (!compressedBlob) {
+                throw new Error("Compression failed");
+            }
+
+            if (compressedBlob.size <= 4 * 1024 * 1024) {
+                break;
+            }
+
+            quality -= 0.1;
+
+        }
+
+        if (!compressedBlob ||
+            compressedBlob.size > 4 * 1024 * 1024) {
+            throw new Error("Photo size could not be reduced.");
+        }
+
+        selectedPhoto = new File(
+            [compressedBlob],
+            "crop-photo.jpg",
+            { type: "image/jpeg" }
+        );
+
+        previewURL = URL.createObjectURL(selectedPhoto);
+
+        preview.src = previewURL;
+        preview.style.display = "block";
+
+        sizeText.textContent =
+            "Compressed photo size: " +
+            (selectedPhoto.size / 1024 / 1024).toFixed(2) +
+            " MB";
+
+        btn.disabled = false;
+
+        document.getElementById("photoResponse").style.display = "none";
+
+    } catch (error) {
+
+        selectedPhoto = null;
+        btn.disabled = true;
+
+        alert("Photo processing error: " + error.message);
+
+    }
+
+}
+
+async function analyzePhoto() {
+
+    if (!selectedPhoto) {
+        alert("ముందుగా ఫోటో select చేయండి.");
+        return;
+    }
+
+    const btn = document.getElementById("analyzeBtn");
+    const loading = document.getElementById("photoLoading");
+
+    btn.disabled = true;
+    loading.style.display = "block";
+
+    const formData = new FormData();
+
+    formData.append("photo", selectedPhoto);
+
+    try {
+
+        const response = await fetch("/analyze-image", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.answer || "Upload failed");
+        }
+
+        showResponse(
+            "photoResponse",
+            data.answer || "Analysis result not available."
+        );
+
+    } catch (error) {
+
+        showResponse(
+            "photoResponse",
+            "ఫోటో విశ్లేషణలో సమస్య: " + error.message
+        );
+
+    } finally {
+
+        btn.disabled = false;
+        loading.style.display = "none";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

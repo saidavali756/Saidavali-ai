@@ -3,611 +3,596 @@
 <html lang="te">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#123d27">
 <title>సైదావలి AI</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box}
+:root{
+ --green:#176b3a;--dark:#123d27;--light:#e8f5e9;
+ --lime:#c9f36b;--text:#183b28;--muted:#718078;
 }
-
-body {
-    font-family: Arial, sans-serif;
-    background: #071b13;
-    color: #f0fff4;
-    min-height: 100vh;
-    padding: 18px;
+body{margin:0;background:#f4f8f2;color:var(--text);
+ font-family:Arial,sans-serif}
+button,select,textarea,input{font:inherit}
+button{cursor:pointer;border:0}
+#splash{
+ position:fixed;inset:0;z-index:20;background:var(--dark);
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;color:white;text-align:center;
+ transition:opacity .5s;
 }
-
-.container {
-    max-width: 650px;
-    margin: auto;
+#splash img{width:145px;height:145px;object-fit:cover;
+ border-radius:50%;border:4px solid var(--lime)}
+#splash h1{font-size:30px;margin:18px 0 6px}
+#splash p{color:#d9f2df}
+.loader{width:110px;height:4px;background:#456c53;
+ border-radius:8px;margin-top:24px;overflow:hidden}
+.loader:after{content:"";display:block;width:35%;height:100%;
+ background:var(--lime);animation:load 1.4s infinite}
+@keyframes load{from{transform:translateX(-100%)}
+ to{transform:translateX(320%)}}
+#app{display:none;max-width:700px;margin:auto;padding-bottom:85px}
+.top{
+ background:linear-gradient(135deg,#123d27,#21834b);
+ color:white;padding:20px 18px 25px;border-radius:0 0 25px 25px;
 }
-
-header {
-    text-align: center;
-    padding: 25px 12px;
+.toprow{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:bold}
+.lang{padding:9px;border-radius:9px;border:0;background:white;
+ color:#17452b;max-width:115px}
+.welcome{margin-top:24px}
+.welcome h2{font-size:24px;margin:0 0 5px}
+.welcome p{color:#d7eadb;margin:0}
+main{padding:17px}
+.section-title{font-size:19px;margin:22px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{
+ background:white;border-radius:17px;padding:17px;
+ min-height:120px;box-shadow:0 3px 14px #173d2510;
+ text-align:left;color:var(--text)
 }
-
-.logo {
-    font-size: 45px;
-    margin-bottom: 10px;
+.tile .emoji{font-size:27px}
+.tile strong{display:block;margin-top:12px}
+.tile small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
+.hero{
+ background:linear-gradient(135deg,#164d30,#25834b);
+ border-radius:18px;padding:18px;color:white;
 }
-
-h1 {
-    color: #4ade80;
-    font-size: 30px;
+.hero h3{margin:0 0 7px}
+.hero p{font-size:13px;color:#dcefe1;line-height:1.5}
+.primary{background:var(--green);color:white;padding:13px 17px;
+ border-radius:10px;font-weight:bold}
+.secondary{background:#e6f4e9;color:#155d34;padding:12px 14px;
+ border-radius:10px;font-weight:bold}
+.danger{background:#fee2e2;color:#991b1b;padding:12px 14px;
+ border-radius:10px;font-weight:bold}
+.panel{background:white;border-radius:17px;padding:17px;
+ margin-bottom:15px;box-shadow:0 3px 14px #173d2510}
+.panel h3{margin:0 0 14px}
+textarea,input[type=text]{
+ width:100%;padding:13px;border:1px solid #d4e4d7;
+ border-radius:10px;background:#fbfdfb;font-size:15px;
 }
-
-.subtitle {
-    color: #b4d7c1;
-    margin-top: 8px;
-    font-size: 14px;
+textarea{min-height:110px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.answer{display:none;white-space:pre-wrap;line-height:1.65;
+ background:#eff8ef;border-left:4px solid #27914c;
+ border-radius:9px;padding:14px;margin-top:15px;overflow-wrap:anywhere}
+.status{font-size:13px;color:var(--muted);margin-top:10px}
+#preview{display:none;width:100%;max-height:280px;
+ object-fit:contain;border-radius:12px;margin-top:12px;
+ background:#eef2ee}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ max-width:700px;margin:auto;background:white;
+ display:grid;grid-template-columns:repeat(3,1fr);
+ padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+ box-shadow:0 -3px 15px #00000012;
 }
-
-.status {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 7px 14px;
-    background: #123c29;
-    color: #86efac;
-    border-radius: 20px;
-    font-size: 12px;
-}
-
-.card {
-    background: #102b20;
-    border: 1px solid #24543a;
-    border-radius: 18px;
-    padding: 18px;
-    margin-bottom: 17px;
-}
-
-.card h2 {
-    color: #86efac;
-    font-size: 19px;
-    margin-bottom: 15px;
-}
-
-textarea {
-    width: 100%;
-    min-height: 110px;
-    resize: vertical;
-    border: 1px solid #386b4c;
-    background: #071b13;
-    color: white;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 16px;
-    outline: none;
-}
-
-textarea:focus {
-    border-color: #4ade80;
-}
-
-button {
-    border: none;
-    padding: 13px 15px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-.primary {
-    background: #22c55e;
-    color: #052e16;
-    width: 100%;
-}
-
-.secondary {
-    background: #24543a;
-    color: white;
-}
-
-.camera {
-    background: #16a34a;
-    color: white;
-    width: 100%;
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.actions button {
-    flex: 1;
-}
-
-.response {
-    background: #071b13;
-    border: 1px solid #24543a;
-    padding: 15px;
-    border-radius: 12px;
-    margin-top: 15px;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    display: none;
-}
-
-#preview {
-    width: 100%;
-    max-height: 300px;
-    object-fit: contain;
-    border-radius: 12px;
-    margin-top: 15px;
-    display: none;
-    background: #071b13;
-}
-
-#photoInput {
-    display: none;
-}
-
-.loading {
-    display: none;
-    color: #86efac;
-    margin-top: 15px;
-    text-align: center;
-}
-
-.small {
-    color: #a7c5b2;
-    font-size: 12px;
-    line-height: 1.7;
-    margin-top: 10px;
-}
-
-footer {
-    text-align: center;
-    color: #80a58e;
-    font-size: 12px;
-    padding: 20px;
-}
+.nav button{background:white;color:#708076;padding:7px 3px;
+ font-size:12px;border-radius:10px}
+.nav button.active{color:var(--green);font-weight:bold;
+ background:#e9f5eb}
+.nav span{display:block;font-size:21px;margin-bottom:3px}
+.page{display:none}
+.page.active{display:block}
+footer{text-align:center;color:#8b988f;font-size:12px;padding:20px}
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<div id="splash">
+ <img src="/static/images/saidavali-ai.jpg" alt="సైదావలి AI"
+      onerror="this.style.display='none'">
+ <h1>సైదావలి AI</h1>
+ <p id="splashText">మీ తెలివైన వ్యవసాయ సహాయకుడు</p>
+ <div class="loader"></div>
+</div>
 
-<header>
-    <div class="logo">🌱</div>
-    <h1>సైదావలి AI</h1>
-    <p class="subtitle">రైతుల కోసం మీ తెలుగు AI సహాయకుడు</p>
-    <span class="status">● AI Assistant Online</span>
+<div id="app">
+
+<header class="top">
+ <div class="toprow">
+  <div class="brand">🌱 సైదావలి AI</div>
+  <select id="language" class="lang" onchange="changeLanguage(this.value)">
+   <option value="te">తెలుగు</option>
+   <option value="en">English</option>
+   <option value="hi">हिन्दी</option>
+   <option value="ta">தமிழ்</option>
+   <option value="kn">ಕನ್ನಡ</option>
+  </select>
+ </div>
+ <div class="welcome">
+  <h2 id="welcomeTitle">నమస్కారం! 👋</h2>
+  <p id="welcomeText">మీ వ్యవసాయానికి AI సహాయం ఇక్కడే.</p>
+ </div>
 </header>
 
-<section class="card">
+<main>
 
-    <h2>💬 వ్యవసాయ ప్రశ్నలు అడగండి</h2>
+<!-- HOME -->
+<section id="homePage" class="page active">
+ <div class="hero">
+  <h3 id="heroTitle">మీ పంటకు తెలివైన సహాయం</h3>
+  <p id="heroText">పంట ఫోటోను విశ్లేషించండి లేదా మీ వ్యవసాయ సందేహాలను AI ని అడగండి.</p>
+  <button class="secondary" onclick="showPage('doctor')"
+   id="heroButton">📷 పంటను పరీక్షించండి</button>
+ </div>
 
-    <textarea id="question"
-    placeholder="మీ పంట గురించి ప్రశ్న అడగండి..."></textarea>
+ <h3 class="section-title" id="quickTitle">త్వరిత సేవలు</h3>
+ <div class="grid">
+  <button class="tile" onclick="showPage('assistant')">
+   <span class="emoji">💬</span>
+   <strong id="tileChat">AI Assistant</strong>
+   <small id="tileChatDesc">మీ ప్రశ్నలకు సమాధానాలు</small>
+  </button>
+  <button class="tile" onclick="showPage('doctor')">
+   <span class="emoji">🌿</span>
+   <strong id="tileCrop">Crop Doctor</strong>
+   <small id="tileCropDesc">పంట ఫోటో విశ్లేషణ</small>
+  </button>
+  <button class="tile" onclick="showPage('assistant');setQuestion('నా పంటను ఎలా సంరక్షించాలి?')">
+   <span class="emoji">🌾</span>
+   <strong id="tileTips">Farming Tips</strong>
+   <small id="tileTipsDesc">వ్యవసాయ సూచనలు</small>
+  </button>
+  <button class="tile" onclick="showPage('assistant');setQuestion('పంటకు నీరు ఎప్పుడు ఇవ్వాలి?')">
+   <span class="emoji">💧</span>
+   <strong id="tileWater">Watering Help</strong>
+   <small id="tileWaterDesc">నీటి నిర్వహణ సూచనలు</small>
+  </button>
+ </div>
 
-    <div class="actions">
-        <button class="secondary" onclick="startVoice()">
-            🎤 Voice Input
-        </button>
-
-        <button class="secondary" onclick="clearQuestion()">
-            Clear
-        </button>
-    </div>
-
-    <button class="primary" id="askBtn" onclick="askAI()">
-        Ask సైదావలి AI
-    </button>
-
-    <div class="loading" id="chatLoading">
-        AI సమాధానం ఇస్తోంది...
-    </div>
-
-    <div class="response" id="chatResponse"></div>
-
-    <div class="actions">
-        <button class="secondary"
-        onclick="speakAnswer('chatResponse')">
-            🔊 వినండి
-        </button>
-
-        <button class="secondary" onclick="stopVoice()">
-            ⏹ Stop
-        </button>
-    </div>
-
+ <h3 class="section-title" id="aboutTitle">సైదావలి AI గురించి</h3>
+ <div class="panel">
+  <p id="aboutText" style="line-height:1.6;margin:0">
+   మీ వ్యవసాయ ప్రశ్నలకు సమాధానాలు అందించే AI సహాయకుడు.
+   ఫోటో ఆధారిత సూచనలు కూడా పొందవచ్చు.
+  </p>
+ </div>
 </section>
 
-<section class="card">
 
-    <h2>📷 పంట ఫోటో విశ్లేషణ</h2>
-
-    <p class="small">
-        మీ పంట ఆకులు లేదా మొక్క ఫోటో తీసి AI ద్వారా
-        ప్రాథమిక లక్షణాల విశ్లేషణ పొందండి.
-    </p>
-
-    <input
-        type="file"
-        id="photoInput"
-        accept="image/*"
-        capture="environment"
-        onchange="previewPhoto(event)"
-    >
-
-    <button class="camera"
-    onclick="document.getElementById('photoInput').click()">
-        📸 Open Camera / Choose Photo
-    </button>
-
-    <img id="preview" alt="Crop photo preview">
-
-    <p class="small" id="photoSize"></p>
-
-    <button class="primary"
-    id="analyzeBtn"
-    onclick="analyzePhoto()"
-    disabled>
-        🌿 Analyze Crop Photo
-    </button>
-
-    <div class="loading" id="photoLoading">
-        ఫోటోను AI పరిశీలిస్తోంది...
-    </div>
-
-    <div class="response" id="photoResponse"></div>
-
-    <div class="actions">
-        <button class="secondary"
-        onclick="speakAnswer('photoResponse')">
-            🔊 వినండి
-        </button>
-
-        <button class="secondary" onclick="stopVoice()">
-            ⏹ Stop
-        </button>
-    </div>
-
-    <p class="small">
-        గమనిక: ఫోటో ఆధారంగా వచ్చే ఫలితం ప్రాథమిక సూచన మాత్రమే.
-        ఖచ్చితమైన నిర్ధారణ కోసం వ్యవసాయ నిపుణుడిని సంప్రదించండి.
-    </p>
-
+<!-- AI ASSISTANT -->
+<section id="assistantPage" class="page">
+ <div class="panel">
+  <h3 id="assistantTitle">💬 AI Assistant</h3>
+  <textarea id="question" placeholder="మీ ప్రశ్నను టైప్ చేయండి..."></textarea>
+  <div class="actions">
+   <button class="primary" id="askButton" onclick="askAI()">పంపండి</button>
+   <button class="secondary" id="micButton" onclick="startVoice()">🎤 మాట్లాడండి</button>
+   <button class="danger" id="stopButton" onclick="stopVoice()">■ ఆపండి</button>
+  </div>
+  <p class="status" id="voiceStatus"></p>
+  <div class="answer" id="chatAnswer"></div>
+  <div class="actions">
+   <button class="secondary" id="listenButton"
+    onclick="speakAnswer('chatAnswer')">🔊 సమాధానం వినండి</button>
+  </div>
+ </div>
 </section>
 
-<footer>
-    <p>🌱 సైదావలి AI | Smart Farming Assistant</p>
-    <p>Made with ❤️ for Farmers</p>
-</footer>
+
+<!-- CROP DOCTOR -->
+<section id="doctorPage" class="page">
+ <div class="panel">
+  <h3 id="doctorTitle">🌿 Crop Doctor</h3>
+  <p id="doctorDescription">మీ పంట ఫోటోను ఎంచుకోండి.</p>
+
+  <input type="text" id="cropName" placeholder="పంట పేరు (ఉదా: వరి)">
+  <p></p>
+  <input type="text" id="symptoms" placeholder="మీరు గమనించిన సమస్య (ఐచ్ఛికం)">
+
+  <input type="file" id="cameraInput" accept="image/*"
+   capture="environment" hidden onchange="previewPhoto(event)">
+  <input type="file" id="galleryInput" accept="image/*"
+   hidden onchange="previewPhoto(event)">
+
+  <div class="actions">
+   <button class="primary" onclick="document.getElementById('cameraInput').click()"
+    id="cameraButton">📷 Camera</button>
+   <button class="secondary" onclick="document.getElementById('galleryInput').click()"
+    id="galleryButton">🖼 Gallery</button>
+  </div>
+
+  <img id="preview" alt="Crop preview">
+
+  <div id="cropTools" style="display:none;margin-top:14px">
+   <label id="zoomLabel">ఫోటో Zoom</label>
+   <input type="range" id="zoom" min="1" max="2.5" step=".1" value="1">
+   <p class="status" id="zoomValue">1x</p>
+  </div>
+
+  <div class="actions">
+   <button class="primary" id="analyzeButton"
+    onclick="analyzePhoto()" disabled>🔍 Analyze Crop</button>
+  </div>
+  <p class="status" id="photoStatus"></p>
+  <div class="answer" id="photoAnswer"></div>
+  <div class="actions">
+   <button class="secondary" id="photoListenButton"
+    onclick="speakAnswer('photoAnswer')">🔊 వినండి</button>
+   <button class="danger" onclick="stopVoice()" id="photoStopButton">■ ఆపండి</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3 id="photoTipsTitle">📸 మంచి ఫోటో కోసం సూచనలు</h3>
+  <p id="photoTips" style="line-height:1.7">
+   • మంచి వెలుతురులో ఫోటో తీయండి.<br>
+   • సమస్య ఉన్న ఆకులు దగ్గరగా చూపించండి.<br>
+   • ఒకటి కంటే ఎక్కువ ఫోటోలు అవసరమవచ్చు.
+  </p>
+ </div>
+</section>
+
+<footer id="footer">© 2026 సైదావలి AI</footer>
+</main>
+
+<nav class="nav">
+ <button class="active" id="navHome" onclick="showPage('home')">
+  <span>⌂</span><label id="navHomeText">Home</label>
+ </button>
+ <button id="navAssistant" onclick="showPage('assistant')">
+  <span>💬</span><label id="navAssistantText">AI</label>
+ </button>
+ <button id="navDoctor" onclick="showPage('doctor')">
+  <span>🌿</span><label id="navDoctorText">Crop Doctor</label>
+ </button>
+</nav>
 
 </div>
 
 <script>
-
+let currentLanguage = "te";
 let selectedPhoto = null;
-let previewURL = null;
+let currentAudio = null;
+let currentAudioUrl = null;
+let recognition = null;
 
-function cleanText(text) {
-    return String(text || "")
-        .replace(/\*\*/g, "")
-        .replace(/#{1,6}\s?/g, "")
-        .replace(/[`*_]/g, "")
-        .replace(/^\s*[-•]\s?/gm, "")
-        .trim();
+const speechCodes = {
+ te:"te-IN", en:"en-IN", hi:"hi-IN", ta:"ta-IN", kn:"kn-IN"
+};
+
+const words = {
+ te:{
+  welcome:"నమస్కారం! 👋",welcomeText:"మీ వ్యవసాయానికి AI సహాయం ఇక్కడే.",
+  hero:"మీ పంటకు తెలివైన సహాయం",heroText:"పంట ఫోటోను విశ్లేషించండి లేదా మీ వ్యవసాయ సందేహాలను AI ని అడగండి.",
+  heroButton:"📷 పంటను పరీక్షించండి",quick:"త్వరిత సేవలు",
+  chat:"AI Assistant",chatDesc:"మీ ప్రశ్నలకు సమాధానాలు",
+  crop:"Crop Doctor",cropDesc:"పంట ఫోటో విశ్లేషణ",
+  tips:"Farming Tips",tipsDesc:"వ్యవసాయ సూచనలు",
+  water:"Watering Help",waterDesc:"నీటి నిర్వహణ సూచనలు",
+  about:"సైదావలి AI గురించి",aboutText:"మీ వ్యవసాయ ప్రశ్నలకు సమాధానాలు అందించే AI సహాయకుడు. ఫోటో ఆధారిత సూచనలు కూడా పొందవచ్చు.",
+  assistant:"💬 AI Assistant",placeholder:"మీ ప్రశ్నను టైప్ చేయండి...",
+  ask:"పంపండి",mic:"🎤 మాట్లాడండి",listen:"🔊 సమాధానం వినండి",
+  doctor:"🌿 Crop Doctor",doctorDesc:"మీ పంట ఫోటోను ఎంచుకోండి.",
+  cropPlaceholder:"పంట పేరు (ఉదా: వరి)",symptomPlaceholder:"మీరు గమనించిన సమస్య (ఐచ్ఛికం)",
+  camera:"📷 Camera",gallery:"🖼 Gallery",analyze:"🔍 పంటను విశ్లేషించండి",
+  zoom:"ఫోటో Zoom",photoTipsTitle:"📸 మంచి ఫోటో కోసం సూచనలు",
+  photoTips:"• మంచి వెలుతురులో ఫోటో తీయండి.<br>• సమస్య ఉన్న ఆకులను దగ్గరగా చూపించండి.<br>• అవసరమైతే వేర్వేరు భాగాల ఫోటోలు తీయండి.",
+  home:"Home",ai:"AI",doctorNav:"Crop Doctor",footer:"© 2026 సైదావలి AI",
+  empty:"దయచేసి ప్రశ్నను టైప్ చేయండి.",loading:"AI సమాధానం తయారు చేస్తోంది...",
+  listening:"వింటున్నాను... మాట్లాడండి.",micError:"Microphone permission లేదా browser support తనిఖీ చేయండి.",
+  selected:"ఫోటో ఎంచుకోబడింది.",photoError:"దయచేసి ఫోటో ఎంచుకోండి.",
+  analyzing:"పంట ఫోటోను విశ్లేషిస్తోంది...",voiceError:"Voice playback లో సమస్య.",
+  noAnswer:"ముందుగా AI సమాధానం పొందండి."
+ },
+ en:{
+  welcome:"Welcome! 👋",welcomeText:"AI assistance for your farming starts here.",
+  hero:"Smarter help for your crops",heroText:"Analyze crop photos or ask AI your farming questions.",
+  heroButton:"📷 Check your crop",quick:"Quick Services",
+  chat:"AI Assistant",chatDesc:"Answers to your questions",
+  crop:"Crop Doctor",cropDesc:"Crop photo analysis",
+  tips:"Farming Tips",tipsDesc:"Practical farming advice",
+  water:"Watering Help",waterDesc:"Water management advice",
+  about:"About Saidavali AI",aboutText:"An AI assistant for farming questions and photo-based observations.",
+  assistant:"💬 AI Assistant",placeholder:"Type your question...",
+  ask:"Send",mic:"🎤 Speak",listen:"🔊 Listen to answer",
+  doctor:"🌿 Crop Doctor",doctorDesc:"Choose a photo of your crop.",
+  cropPlaceholder:"Crop name (e.g. rice)",symptomPlaceholder:"Observed problem (optional)",
+  camera:"📷 Camera",gallery:"🖼 Gallery",analyze:"🔍 Analyze Crop",
+  zoom:"Photo Zoom",photoTipsTitle:"📸 Tips for a clear photo",
+  photoTips:"• Take photos in good light.<br>• Focus closely on affected leaves.<br>• Take photos of different areas if needed.",
+  home:"Home",ai:"AI",doctorNav:"Crop Doctor",footer:"© 2026 Saidavali AI",
+  empty:"Please type your question.",loading:"AI is preparing an answer...",
+  listening:"Listening... Please speak.",micError:"Check microphone permission or browser support.",
+  selected:"Photo selected.",photoError:"Please select a photo.",
+  analyzing:"Analyzing crop photo...",voiceError:"Voice playback failed.",
+  noAnswer:"Please get an AI answer first."
+ },
+ hi:{
+  welcome:"नमस्कार! 👋",welcomeText:"आपकी खेती के लिए AI सहायता यहाँ है।",
+  hero:"आपकी फसल के लिए स्मार्ट सहायता",heroText:"फसल की फोटो का विश्लेषण करें या AI से सवाल पूछें।",
+  heroButton:"📷 फसल जाँचें",quick:"त्वरित सेवाएँ",
+  chat:"AI Assistant",chatDesc:"आपके सवालों के जवाब",
+  crop:"Crop Doctor",cropDesc:"फसल फोटो विश्लेषण",
+  tips:"Farming Tips",tipsDesc:"खेती के सुझाव",
+  water:"Watering Help",waterDesc:"सिंचाई के सुझाव",
+  about:"सైదावली AI के बारे में",aboutText:"खेती के सवालों और फोटो के आधार पर सुझाव देने वाला AI सहायक।",
+  assistant:"💬 AI Assistant",placeholder:"अपना सवाल लिखें...",
+  ask:"भेजें",mic:"🎤 बोलें",listen:"🔊 जवाब सुनें",
+  doctor:"🌿 Crop Doctor",doctorDesc:"अपनी फसल की फोटो चुनें।",
+  cropPlaceholder:"फसल का नाम",symptomPlaceholder:"दिखने वाली समस्या (वैकल्पिक)",
+  camera:"📷 कैमरा",gallery:"🖼 गैलरी",analyze:"🔍 फसल का विश्लेषण",
+  zoom:"फोटो Zoom",photoTipsTitle:"📸 अच्छी फोटो के सुझाव",
+  photoTips:"• अच्छी रोशनी में फोटो लें।<br>• प्रभावित पत्तियों को पास से दिखाएँ।<br>• जरूरत हो तो अलग-अलग फोटो लें।",
+  home:"Home",ai:"AI",doctorNav:"Crop Doctor",footer:"© 2026 Saidavali AI",
+  empty:"कृपया सवाल लिखें।",loading:"AI जवाब तैयार कर रहा है...",
+  listening:"सुन रहा हूँ... बोलें।",micError:"माइक्रोफोन अनुमति जाँचें।",
+  selected:"फोटो चुनी गई।",photoError:"कृपया फोटो चुनें।",
+  analyzing:"फसल फोटो का विश्लेषण हो रहा है...",voiceError:"आवाज़ चलाने में समस्या।",
+  noAnswer:"पहले AI जवाब प्राप्त करें।"
+ },
+ ta:{
+  welcome:"வணக்கம்! 👋",welcomeText:"உங்கள் விவசாயத்திற்கு AI உதவி இங்கே.",
+  hero:"உங்கள் பயிருக்கு புத்திசாலி உதவி",heroText:"படத்தை ஆய்வு செய்யவும் அல்லது AI-யிடம் கேள்வி கேட்கவும்.",
+  heroButton:"📷 பயிரைச் சரிபார்க்கவும்",quick:"விரைவு சேவைகள்",
+  chat:"AI Assistant",chatDesc:"உங்கள் கேள்விகளுக்குப் பதில்கள்",
+  crop:"Crop Doctor",cropDesc:"பயிர் பட ஆய்வு",
+  tips:"Farming Tips",tipsDesc:"விவசாய ஆலோசனைகள்",
+  water:"Watering Help",waterDesc:"நீர் மேலாண்மை ஆலோசனை",
+  about:"சైదாவலி AI பற்றி",aboutText:"விவசாய கேள்விகளுக்கும் பட அடிப்படையிலான ஆலோசனைக்கும் AI உதவியாளர்.",
+  assistant:"💬 AI Assistant",placeholder:"உங்கள் கேள்வியை எழுதுங்கள்...",
+  ask:"அனுப்பு",mic:"🎤 பேசுங்கள்",listen:"🔊 பதிலைக் கேளுங்கள்",
+  doctor:"🌿 Crop Doctor",doctorDesc:"பயிர் படத்தைத் தேர்ந்தெடுக்கவும்.",
+  cropPlaceholder:"பயிரின் பெயர்",symptomPlaceholder:"காணப்பட்ட பிரச்சனை (விருப்பம்)",
+  camera:"📷 கேமரா",gallery:"🖼 கேலரி",analyze:"🔍 பயிரை ஆய்வு செய்",
+  zoom:"பட Zoom",photoTipsTitle:"📸 தெளிவான படத்திற்கான குறிப்புகள்",
+  photoTips:"• நல்ல வெளிச்சத்தில் படம் எடுக்கவும்.<br>• பாதிக்கப்பட்ட இலைகளை அருகில் காட்டவும்.<br>• தேவைப்பட்டால் பல படங்கள் எடுக்கவும்.",
+  home:"Home",ai:"AI",doctorNav:"Crop Doctor",footer:"© 2026 Saidavali AI",
+  empty:"கேள்வியை எழுதுங்கள்.",loading:"AI பதிலைத் தயாரிக்கிறது...",
+  listening:"கேட்கிறேன்... பேசுங்கள்.",micError:"மைக்ரோஃபோன் அனுமதியைச் சரிபார்க்கவும்.",
+  selected:"படம் தேர்ந்தெடுக்கப்பட்டது.",photoError:"படத்தைத் தேர்ந்தெடுக்கவும்.",
+  analyzing:"படத்தை ஆய்வு செய்கிறது...",voiceError:"குரல் இயக்கத்தில் சிக்கல்.",
+  noAnswer:"முதலில் AI பதிலைப் பெறுங்கள்."
+ },
+ kn:{
+  welcome:"ನಮಸ್ಕಾರ! 👋",welcomeText:"ನಿಮ್ಮ ಕೃಷಿಗೆ AI ಸಹಾಯ ಇಲ್ಲಿ ಇದೆ.",
+  hero:"ನಿಮ್ಮ ಬೆಳೆಗೆ ಸ್ಮಾರ್ಟ್ ಸಹಾಯ",heroText:"ಬೆಳೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಿ ಅಥವಾ AI ಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ.",
+  heroButton:"📷 ಬೆಳೆ ಪರಿಶೀಲಿಸಿ",quick:"ತ್ವರಿತ ಸೇವೆಗಳು",
+  chat:"AI Assistant",chatDesc:"ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಗಳು",
+  crop:"Crop Doctor",cropDesc:"ಬೆಳೆ ಫೋಟೋ ವಿಶ್ಲೇಷಣೆ",
+  tips:"Farming Tips",tipsDesc:"ಕೃಷಿ ಸಲಹೆಗಳು",
+  water:"Watering Help",waterDesc:"ನೀರಿನ ನಿರ್ವಹಣೆ ಸಲಹೆಗಳು",
+  about:"ಸైదಾವಲಿ AI ಬಗ್ಗೆ",aboutText:"ಕೃಷಿ ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಫೋಟೋ ಆಧಾರಿತ ಸಲಹೆಗಳಿಗೆ AI ಸಹಾಯಕ.",
+  assistant:"💬 AI Assistant",placeholder:"ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಬರೆಯಿರಿ...",
+  ask:"ಕಳುಹಿಸಿ",mic:"🎤 ಮಾತನಾಡಿ",listen:"🔊 ಉತ್ತರ ಕೇಳಿ",
+  doctor:"🌿 Crop Doctor",doctorDesc:"ಬೆಳೆಯ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
+  cropPlaceholder:"ಬೆಳೆಯ ಹೆಸರು",symptomPlaceholder:"ಗಮನಿಸಿದ ಸಮಸ್ಯೆ (ಐಚ್ಛಿಕ)",
+  camera:"📷 ಕ್ಯಾಮೆರಾ",gallery:"🖼 ಗ್ಯಾಲರಿ",analyze:"🔍 ಬೆಳೆ ವಿಶ್ಲೇಷಿಸಿ",
+  zoom:"ಫೋಟೋ Zoom",photoTipsTitle:"📸 ಉತ್ತಮ ಫೋಟೋ ಸಲಹೆಗಳು",
+  photoTips:"• ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಫೋಟೋ ತೆಗೆಯಿರಿ.<br>• ಸಮಸ್ಯೆಯಿರುವ ಎಲೆಗಳನ್ನು ಹತ್ತಿರದಿಂದ ತೋರಿಸಿ.<br>• ಅಗತ್ಯವಿದ್ದರೆ ಬೇರೆ ಫೋಟೋಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ.",
+  home:"Home",ai:"AI",doctorNav:"Crop Doctor",footer:"© 2026 Saidavali AI",
+  empty:"ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ.",loading:"AI ಉತ್ತರ ಸಿದ್ಧಪಡಿಸುತ್ತಿದೆ...",
+  listening:"ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ.",micError:"ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ.",
+  selected:"ಫೋಟೋ ಆಯ್ಕೆಯಾಗಿದೆ.",photoError:"ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
+  analyzing:"ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...",voiceError:"ಧ್ವನಿ ಪ್ಲೇ ಆಗಲಿಲ್ಲ.",
+  noAnswer:"ಮೊದಲು AI ಉತ್ತರ ಪಡೆಯಿರಿ."
+ }
+};
+
+function changeLanguage(code){
+ currentLanguage=code;
+ const t=words[code]||words.te;
+ document.documentElement.lang=code;
+ const set=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value};
+ const html=(id,value)=>{const e=document.getElementById(id);if(e)e.innerHTML=value};
+ set("welcomeTitle",t.welcome);set("welcomeText",t.welcomeText);
+ set("heroTitle",t.hero);set("heroText",t.heroText);set("heroButton",t.heroButton);
+ set("quickTitle",t.quick);set("tileChat",t.chat);set("tileChatDesc",t.chatDesc);
+ set("tileCrop",t.crop);set("tileCropDesc",t.cropDesc);
+ set("tileTips",t.tips);set("tileTipsDesc",t.tipsDesc);
+ set("tileWater",t.water);set("tileWaterDesc",t.waterDesc);
+ set("aboutTitle",t.about);set("aboutText",t.aboutText);
+ set("assistantTitle",t.assistant);set("askButton",t.ask);
+ set("micButton",t.mic);set("listenButton",t.listen);
+ set("doctorTitle",t.doctor);set("doctorDescription",t.doctorDesc);
+ set("cameraButton",t.camera);set("galleryButton",t.gallery);
+ set("analyzeButton",t.analyze);set("zoomLabel",t.zoom);
+ set("photoTipsTitle",t.photoTipsTitle);html("photoTips",t.photoTips);
+ set("navHomeText",t.home);set("navAssistantText",t.ai);
+ set("navDoctorText",t.doctorNav);set("footer",t.footer);
+ document.getElementById("question").placeholder=t.placeholder;
+ document.getElementById("cropName").placeholder=t.cropPlaceholder;
+ document.getElementById("symptoms").placeholder=t.symptomPlaceholder;
 }
 
-function showResponse(id, text) {
-    const box = document.getElementById(id);
-    box.textContent = cleanText(text);
-    box.style.display = "block";
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(name+"Page").classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ const navId={home:"navHome",assistant:"navAssistant",doctor:"navDoctor"}[name];
+ document.getElementById(navId).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function clearQuestion() {
-    document.getElementById("question").value = "";
-    document.getElementById("chatResponse").style.display = "none";
+function setQuestion(value){
+ document.getElementById("question").value=value;
 }
 
-async function askAI() {
-
-    const question =
-        document.getElementById("question").value.trim();
-
-    const btn = document.getElementById("askBtn");
-    const loading = document.getElementById("chatLoading");
-
-    if (!question) {
-        alert("దయచేసి మీ ప్రశ్నను టైప్ చేయండి.");
-        return;
-    }
-
-    btn.disabled = true;
-    loading.style.display = "block";
-
-    try {
-
-        const response = await fetch("/ask", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                question: question
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.answer || "AI request failed");
-        }
-
-        showResponse(
-            "chatResponse",
-            data.answer
-        );
-
-    } catch (error) {
-
-        showResponse(
-            "chatResponse",
-            "సమస్య వచ్చింది: " + error.message
-        );
-
-    } finally {
-
-        btn.disabled = false;
-        loading.style.display = "none";
-
-    }
+function showAnswer(id,text){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.style.display="block";
 }
 
-function startVoice() {
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-        alert("Voice support లేదు. Chrome browser ఉపయోగించండి.");
-        return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "te-IN";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onresult = function(event) {
-
-        document.getElementById("question").value =
-            event.results[0][0].transcript;
-
-    };
-
-    recognition.onerror = function() {
-        alert("Microphone permission check చేయండి.");
-    };
-
-    recognition.start();
+async function askAI(){
+ const t=words[currentLanguage];
+ const question=document.getElementById("question").value.trim();
+ const btn=document.getElementById("askButton");
+ if(!question){alert(t.empty);return}
+ stopVoice();
+ btn.disabled=true;btn.textContent=t.loading;
+ try{
+  const response=await fetch("/ask",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question,language:currentLanguage})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Request failed");
+  showAnswer("chatAnswer",data.answer||"No answer");
+ }catch(e){showAnswer("chatAnswer",e.message)}
+ finally{btn.disabled=false;btn.textContent=t.ask}
 }
 
-function speakAnswer(id) {
-
-    const box = document.getElementById(id);
-    const text = box.textContent.trim();
-
-    if (!text || box.style.display === "none") {
-        alert("ముందుగా AI సమాధానం పొందండి.");
-        return;
-    }
-
-    if (!("speechSynthesis" in window)) {
-        alert("Voice output support లేదు.");
-        return;
-    }
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.lang = "te-IN";
-    utterance.rate = 0.9;
-
-    speechSynthesis.speak(utterance);
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const t=words[currentLanguage];
+ if(!SR){alert(t.micError);return}
+ stopVoice();
+ recognition=new SR();
+ recognition.lang=speechCodes[currentLanguage]||"te-IN";
+ recognition.interimResults=false;
+ document.getElementById("voiceStatus").textContent=t.listening;
+ recognition.onresult=e=>{
+  document.getElementById("question").value=e.results[0][0].transcript;
+  document.getElementById("voiceStatus").textContent="";
+ };
+ recognition.onerror=()=>{
+  document.getElementById("voiceStatus").textContent=t.micError;
+ };
+ recognition.onend=()=>{
+  document.getElementById("voiceStatus").textContent="";
+  recognition=null;
+ };
+ try{recognition.start()}catch(e){
+  document.getElementById("voiceStatus").textContent=t.micError;
+ }
 }
 
-function stopVoice() {
-
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-    }
-
+async function speakAnswer(id){
+ const t=words[currentLanguage];
+ const text=document.getElementById(id).textContent.trim();
+ if(!text){alert(t.noAnswer);return}
+ stopVoice();
+ try{
+  const response=await fetch("/tts",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({text,language:currentLanguage})
+  });
+  if(!response.ok){
+   const data=await response.json();
+   throw new Error(data.error||t.voiceError);
+  }
+  const blob=await response.blob();
+  currentAudioUrl=URL.createObjectURL(blob);
+  currentAudio=new Audio(currentAudioUrl);
+  currentAudio.onended=stopVoice;
+  await currentAudio.play();
+ }catch(e){alert(e.message||t.voiceError)}
 }
 
-async function previewPhoto(event) {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    const preview = document.getElementById("preview");
-    const btn = document.getElementById("analyzeBtn");
-    const sizeText = document.getElementById("photoSize");
-
-    btn.disabled = true;
-    selectedPhoto = null;
-
-    if (!file.type.startsWith("image/")) {
-        alert("Image file మాత్రమే select చేయండి.");
-        return;
-    }
-
-    try {
-
-        if (previewURL) {
-            URL.revokeObjectURL(previewURL);
-        }
-
-        const imageURL = URL.createObjectURL(file);
-        const image = new Image();
-
-        image.src = imageURL;
-
-        await new Promise((resolve, reject) => {
-            image.onload = resolve;
-            image.onerror = reject;
-        });
-
-        const maxDimension = 1600;
-
-        const scale = Math.min(
-            1,
-            maxDimension / Math.max(image.width, image.height)
-        );
-
-        const canvas = document.createElement("canvas");
-
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
-
-        const context = canvas.getContext("2d");
-
-        context.drawImage(
-            image,
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
-
-        URL.revokeObjectURL(imageURL);
-
-        let quality = 0.8;
-        let compressedBlob = null;
-
-        for (let i = 0; i < 6; i++) {
-
-            compressedBlob = await new Promise(resolve => {
-                canvas.toBlob(
-                    resolve,
-                    "image/jpeg",
-                    quality
-                );
-            });
-
-            if (!compressedBlob) {
-                throw new Error("Compression failed");
-            }
-
-            if (compressedBlob.size <= 4 * 1024 * 1024) {
-                break;
-            }
-
-            quality -= 0.1;
-
-        }
-
-        if (!compressedBlob ||
-            compressedBlob.size > 4 * 1024 * 1024) {
-            throw new Error("Photo size could not be reduced.");
-        }
-
-        selectedPhoto = new File(
-            [compressedBlob],
-            "crop-photo.jpg",
-            { type: "image/jpeg" }
-        );
-
-        previewURL = URL.createObjectURL(selectedPhoto);
-
-        preview.src = previewURL;
-        preview.style.display = "block";
-
-        sizeText.textContent =
-            "Compressed photo size: " +
-            (selectedPhoto.size / 1024 / 1024).toFixed(2) +
-            " MB";
-
-        btn.disabled = false;
-
-        document.getElementById("photoResponse").style.display = "none";
-
-    } catch (error) {
-
-        selectedPhoto = null;
-        btn.disabled = true;
-
-        alert("Photo processing error: " + error.message);
-
-    }
-
+function stopVoice(){
+ if(recognition){try{recognition.stop()}catch(e){} recognition=null}
+ if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}
+ if(currentAudioUrl){URL.revokeObjectURL(currentAudioUrl);currentAudioUrl=null}
 }
 
-async function analyzePhoto() {
-
-    if (!selectedPhoto) {
-        alert("ముందుగా ఫోటో select చేయండి.");
-        return;
-    }
-
-    const btn = document.getElementById("analyzeBtn");
-    const loading = document.getElementById("photoLoading");
-
-    btn.disabled = true;
-    loading.style.display = "block";
-
-    const formData = new FormData();
-
-    formData.append("photo", selectedPhoto);
-
-    try {
-
-        const response = await fetch("/analyze-image", {
-            method: "POST",
-            body: formData
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.answer || "Upload failed");
-        }
-
-        showResponse(
-            "photoResponse",
-            data.answer || "Analysis result not available."
-        );
-
-    } catch (error) {
-
-        showResponse(
-            "photoResponse",
-            "ఫోటో విశ్లేషణలో సమస్య: " + error.message
-        );
-
-    } finally {
-
-        btn.disabled = false;
-        loading.style.display = "none";
-
-    }
-
+function previewPhoto(event){
+ const file=event.target.files[0];
+ const t=words[currentLanguage];
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  alert("Select a JPG, PNG or WEBP image.");return;
+ }
+ if(file.size>8*1024*1024){alert("Maximum image size is 8 MB.");return}
+ selectedPhoto=file;
+ const preview=document.getElementById("preview");
+ if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+ const url=URL.createObjectURL(file);
+ preview.src=url;preview.dataset.url=url;preview.style.display="block";
+ document.getElementById("cropTools").style.display="block";
+ document.getElementById("analyzeButton").disabled=false;
+ document.getElementById("photoStatus").textContent=t.selected;
+ document.getElementById("photoAnswer").style.display="none";
+ document.getElementById("zoom").value=1;
+ document.getElementById("zoomValue").textContent="1x";
 }
 
+document.getElementById("zoom").addEventListener("input",function(){
+ document.getElementById("zoomValue").textContent=this.value+"x";
+});
+
+function cropImage(file,zoom){
+ return new Promise((resolve,reject)=>{
+  const image=new Image(),url=URL.createObjectURL(file);
+  image.onload=()=>{
+   const side=Math.min(image.width,image.height);
+   const size=side/zoom;
+   const sx=(image.width-size)/2,sy=(image.height-size)/2;
+   const canvas=document.createElement("canvas");
+   canvas.width=1000;canvas.height=1000;
+   canvas.getContext("2d").drawImage(image,sx,sy,size,size,0,0,1000,1000);
+   URL.revokeObjectURL(url);
+   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Crop failed")),"image/jpeg",.88);
+  };
+  image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read photo"))};
+  image.src=url;
+ });
+}
+
+async function analyzePhoto(){
+ const t=words[currentLanguage];
+ const btn=document.getElementById("analyzeButton");
+ if(!selectedPhoto){alert(t.photoError);return}
+ stopVoice();btn.disabled=true;
+ document.getElementById("photoStatus").textContent=t.analyzing;
+ try{
+  const zoom=Number(document.getElementById("zoom").value);
+  const blob=await cropImage(selectedPhoto,zoom);
+  const form=new FormData();
+  form.append("photo",blob,"crop.jpg");
+  form.append("language",currentLanguage);
+  form.append("crop",document.getElementById("cropName").value.trim());
+  form.append("symptoms",document.getElementById("symptoms").value.trim());
+  const response=await fetch("/analyze-image",{method:"POST",body:form});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Analysis failed");
+  showAnswer("photoAnswer",data.answer||"No analysis available");
+  document.getElementById("photoStatus").textContent="";
+ }catch(e){
+  showAnswer("photoAnswer",e.message);
+  document.getElementById("photoStatus").textContent="";
+ }finally{btn.disabled=false}
+}
+
+// Show splash for seven seconds, then display dashboard.
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  const splash=document.getElementById("splash");
+  splash.style.opacity="0";
+  setTimeout(()=>{
+   splash.style.display="none";
+   document.getElementById("app").style.display="block";
+  },500);
+ },7000);
+});
+
+changeLanguage("te");
 </script>
-
 </body>
 </html>
